@@ -14,8 +14,8 @@ import io
 # 1) SET PAGE CONFIG (Lệnh đầu tiên của Streamlit)
 st.set_page_config(
     layout="wide",
-    page_title="Hệ Thống Phát Hiện Giao Dịch Gian Lận",
-    page_icon="🛡️"
+    page_title="Hệ Thống Phát Hiện Giao Dịch Gian Lận tai Agribank",
+    page_icon="🍿"
 )
 
 # 2) IMPORT & CÁC HÀM CACHE DÙNG CHUNG
@@ -82,7 +82,7 @@ with st.sidebar:
     train_clicked = st.button("🚀 Huấn luyện Mô hình", type="primary", use_container_width=True, help="Bấm để thực hiện phân tách dữ liệu, tiền xử lý và huấn luyện mô hình đã chọn.")
 
 # 4) HEADER + KIỂM TRA DỮ LIỆU (TP2)
-st.title("🛡️ Ứng Dụng Phát Hiện Giao Dịch Gian Lận")
+st.title("🛡️ Hệ Thống Phát Hiện Giao Dịch Gian Lận tại Agribank")
 st.caption("Ứng dụng tự động hóa việc phân tích rủi ro tín dụng và phát hiện gian lận dựa trên các thuật toán Học máy từ dữ liệu lịch sử.")
 
 if uploaded_file is None:
