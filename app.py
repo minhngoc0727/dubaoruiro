@@ -82,7 +82,7 @@ with st.sidebar:
     train_clicked = st.button("🚀 Huấn luyện Mô hình", type="primary", use_container_width=True, help="Bấm để thực hiện phân tách dữ liệu, tiền xử lý và huấn luyện mô hình đã chọn.")
 
 # 4) HEADER + KIỂM TRA DỮ LIỆU (TP2)
-st.title("🛡️ Hệ Thống Phát Hiện Giao Dịch Gian Lận tại Agribank")
+st.title("🍿🍿 Hệ Thống Phát Hiện Giao Dịch Gian Lận tại Agribank")
 st.caption("Ứng dụng tự động hóa việc phân tích rủi ro tín dụng và phát hiện gian lận dựa trên các thuật toán Học máy từ dữ liệu lịch sử.")
 
 if uploaded_file is None:
