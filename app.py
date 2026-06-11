@@ -133,7 +133,6 @@ if train_clicked:
                 random_state=hyperparams['random_state']
             )
         else:
-            # Sửa đổi giá trị penalty phù hợp với Scikit-learn phiên bản mới
             p = None if hyperparams['penalty'] == "none" else hyperparams['penalty']
             model = LogisticRegression(
                 penalty=p,
@@ -184,28 +183,30 @@ with tab_overview:
     st.dataframe(df_main.head(), use_container_width=True)
     
     st.subheader("📐 Đặc điểm thống kê các biến mô hình")
-    # Chỉ mô tả các biến đưa vào mô hình X và y
-    st.dataframe(df_main[FEATURES + [TARGET]].describe().T, use_container_width=True)
+    # Trích xuất dataframe thống kê mô tả
+    df_desc = df_main[FEATURES + [TARGET]].describe().T
+    
+    # Định dạng: In đậm hàng/cột tiêu đề và áp dụng dải màu nền xanh dương (Blues) cho dữ liệu số
+    styled_desc = df_desc.style.background_gradient(cmap="Blues").set_table_styles([
+        {'selector': 'th', 'props': [('font-weight', 'bold'), ('background-color', '#1e3d59'), ('color', 'white')]}
+    ])
+    st.dataframe(styled_desc, use_container_width=True)
 
 # --- TAB 2: TRỰC QUAN HÓA DỮ LIỆU ---
 with tab_viz:
     st.subheader("🎨 Biểu đồ phân phối biến mục tiêu & đặc trưng")
     
-    # Thiết lập đa lựa chọn biến đặc trưng để vẽ (mặc định chọn 3 biến đầu tiên)
     selected_features = st.multiselect(
         "Chọn các biến đặc trưng để hiển thị trực quan cùng biến mục tiêu:",
         options=FEATURES,
         default=FEATURES[:3]
     )
     
-    # Tạo lưới biểu đồ
     st.markdown("##### Phân phối cấu trúc dữ liệu:")
     
-    # Hàng 1: Biến mục tiêu và Biến đặc trưng 1
     col_v1, col_v2 = st.columns(2)
     
     with col_v1:
-        # Biến mục tiêu default (Phân loại)
         target_counts = df_main[TARGET].value_counts().reset_index()
         target_counts.columns = [TARGET, 'count']
         target_counts[TARGET] = target_counts[TARGET].map({0: 'Bình thường (0)', 1: 'Gian lận (1)'})
@@ -223,7 +224,6 @@ with tab_viz:
                                   barmode="overlay", color_discrete_sequence=['#2ecc71', '#e74c3c'])
             st.plotly_chart(fig_f1, use_container_width=True)
 
-    # Hàng 2: Biến đặc trưng 2 và Biến đặc trưng 3 (nếu có chọn)
     col_v3, col_v4 = st.columns(2)
     with col_v3:
         if len(selected_features) > 1:
@@ -253,7 +253,6 @@ with tab_eval:
         
         st.markdown(f"#### Mô hình đang hiển thị kết quả: **{model_name}**")
         
-        # Chỉ tiêu vô hướng dạng métric
         c_m1, c_m2, c_m3, c_m4 = st.columns(4)
         c_m1.metric("Accuracy (Độ chính xác tổng thể)", f"{metrics['accuracy']:.4f}")
         c_m2.metric("Precision (Độ chính xác mô hình)", f"{metrics['precision']:.4f}")
@@ -268,7 +267,6 @@ with tab_eval:
             st.markdown("##### Ma trận nhầm lẫn (Confusion Matrix)")
             cm = confusion_matrix(metrics['y_test'], metrics['y_pred'])
             
-            # Vẽ Confusion Matrix bằng Plotly Heatmap
             z = cm
             x_labels = ['Dự báo Bình thường (0)', 'Dự báo Gian lận (1)']
             y_labels = ['Thực tế Bình thường (0)', 'Thực tế Gian lận (1)']
@@ -315,14 +313,11 @@ with tab_predict:
         if mode == "Nhập trực tiếp từng bản ghi":
             st.markdown("##### Điền các thông số giao dịch tài chính bên dưới:")
             
-            # Khởi tạo form nhập dữ liệu
             with st.form("single_prediction_form"):
                 cols_form = st.columns(4)
                 input_data = {}
                 
-                # Tạo tự động widget cho 14 biến X
                 for idx, feat in enumerate(FEATURES):
-                    # Tính toán giá trị mặc định dựa vào tập dữ liệu thô (Dùng Trung vị)
                     default_val = float(df_main[feat].median())
                     min_val = float(df_main[feat].min())
                     max_val = float(df_main[feat].max())
@@ -341,13 +336,8 @@ with tab_predict:
                 submit_pred = st.form_submit_button("🔍 Tiến hành Dự báo", type="primary")
                 
             if submit_pred:
-                # Chuyển đổi dữ liệu sang dạng DataFrame
                 df_input = pd.DataFrame([input_data])
-                
-                # Áp dụng bộ tiền xử lý chuẩn hóa scaler từ phiên huấn luyện trước
                 df_input_scaled = scaler.transform(df_input)
-                
-                # Dự báo kết quả rủi ro
                 pred_class = model.predict(df_input_scaled)[0]
                 
                 st.subheader("📝 Kết quả phân loại rủi ro:")
@@ -370,23 +360,15 @@ with tab_predict:
             
             if bulk_file is not None:
                 df_bulk = pd.read_csv(bulk_file) if bulk_file.name.endswith('.csv') else pd.read_excel(bulk_file)
-                
-                # Kiểm tra schema của file đầu vào mới
                 missing_bulk_cols = [c for c in FEATURES if c not in df_bulk.columns]
                 
                 if missing_bulk_cols:
                     st.error(f"❌ File tải lên không đúng cấu trúc định dạng. Thiếu các cột đặc trưng: {', '.join(missing_bulk_cols)}")
                 else:
-                    # Lấy đúng tập biến đầu vào
                     X_bulk = df_bulk[FEATURES]
-                    
-                    # Tiến hành chuẩn hóa dữ liệu hàng loạt
                     X_bulk_scaled = scaler.transform(X_bulk)
-                    
-                    # Dự đoán hàng loạt
                     bulk_preds = model.predict(X_bulk_scaled)
                     
-                    # Gán thêm cột kết quả dự đoán vào tệp hiển thị cho người dùng
                     df_result = df_bulk.copy()
                     df_result['Du_Bao_Rui_Ro'] = bulk_preds
                     if hasattr(model, "predict_proba"):
@@ -394,11 +376,9 @@ with tab_predict:
                     
                     st.success(f"⚡ Đã xử lý thành công dự báo rủi ro cho {len(df_result)} bản ghi giao dịch!")
                     
-                    # Đưa vào khung cuộn gọn hiển thị kết quả
                     with st.container(height=350):
                         st.dataframe(df_result, use_container_width=True)
                     
-                    # Cho phép tải xuống kết quả dưới dạng CSV
                     csv_buffer = io.StringIO()
                     df_result.to_csv(csv_buffer, index=False, encoding='utf-8-sig')
                     csv_data = csv_buffer.getvalue()
